@@ -15,7 +15,7 @@ export const SITE = {
     github: 'https://github.com/gsousadev',
   },
   // Código da conta do GoatCounter (ex.: "gsousadev"). Vazio = sem analytics.
-  goatcounter: '',
+  goatcounter: 'gsousadev',
 };
 
 export const NAV = [
