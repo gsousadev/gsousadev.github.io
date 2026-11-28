@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { SPANS, mesAno } from '../data/trace';
+
+const cargos = SPANS.filter((s) => s.eventos?.length).sort((a, b) => b.inicio.localeCompare(a.inicio));
+const formacao = SPANS.filter((s) => s.servico === 'formacao').sort((a, b) => b.inicio.localeCompare(a.inicio));
+const pai = (id?: string) => SPANS.find((s) => s.id === id);
+---
+<Base title="Experiência" description="Experiência profissional de Guilherme Santos: PicPay, XP Inc. e TradeUp Group, com arquitetura, sistemas distribuídos e observabilidade.">
+  <div class="pagina texto">
+    <h1>Experiência</h1>
+    <p class="muted">A mesma trajetória do trace da página inicial, em texto corrido. Também em <a href="/cv.pdf">PDF</a>.</p>
+
+    {cargos.map((c) => {
+      const contexto = c.contexto ?? pai(c.pai)?.contexto;
+      return (
+        <article class="cargo-bloco" style={`--h:var(--s-${c.servico})`}>
+          <h2>{c.nome}, {c.papel}</h2>
+          <p class="cargo-meta"><span>{mesAno(c.inicio)} a {mesAno(c.fim)}</span>{contexto && <span>{contexto}</span>}</p>
+          <ul>
+            {c.eventos!.map((e) => <li><strong>{e.titulo}:</strong> {e.texto}</li>)}
+          </ul>
+        </article>
+      );
+    })}
+
+    <h2>Formação</h2>
+    {formacao.map((f) => (
+      <article class="cargo-bloco" style={`--h:var(--s-${f.servico})`}>
+        <h3>{f.papel}</h3>
+        <p class="cargo-meta"><span>{f.contexto ?? f.nome}</span><span>{mesAno(f.inicio)} a {f.emAndamento ? `${mesAno(f.fim)}, em andamento` : mesAno(f.fim)}</span></p>
+      </article>
+    ))}
+
+    <h2>Idiomas</h2>
+    <p>Português nativo. Inglês básico (A2).</p>
+  </div>
+</Base>

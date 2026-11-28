@@ -1,0 +1,100 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import { SITE, NAV } from '../data/site';
+import Marca from '../components/Marca.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article' | 'profile';
+}
+
+const { title, description = SITE.description, noindex = false, type = 'website' } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const nav = posts.length ? [...NAV, { href: '/blog/', label: 'Blog' }] : NAV;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: SITE.url,
+  mainEntity: {
+    '@type': 'Person',
+    name: SITE.name,
+    jobTitle: SITE.jobTitle,
+    url: SITE.url,
+    address: { '@type': 'PostalAddress', addressRegion: 'SP', addressCountry: 'BR' },
+    sameAs: [SITE.links.linkedin, SITE.links.github],
+    knowsAbout: ['Arquitetura de Software', 'Sistemas Distribuídos', 'Observabilidade', 'Domain-Driven Design', 'Event-Driven Architecture', 'Apache Kafka', 'OpenTelemetry', 'PHP'],
+  },
+};
+---
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1828" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`Blog · ${SITE.name}`} href="/rss.xml" />
+    <link rel="me" href={SITE.links.linkedin} />
+    <link rel="me" href={SITE.links.github} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.jobTitle}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {SITE.goatcounter && (
+      <script is:inline async data-goatcounter={`https://${SITE.goatcounter}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>
+    )}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="largo">
+        <a class="marca" href="/" aria-label={`${SITE.name}, página inicial`}><Marca /><span>{SITE.name}</span></a>
+        <nav aria-label="Principal">
+          <ul>
+            {nav.map((item) => {
+              const itemPath = item.href.replace(/\/$/, '') || '/';
+              return (
+                <li><a href={item.href} aria-current={itemPath === path ? 'page' : undefined}>{item.label}</a></li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo">
+      <slot />
+    </main>
+    <footer class="rodape">
+      <div class="largo">
+        <ul>
+          <li><a href={SITE.links.linkedin} rel="me">LinkedIn</a></li>
+          <li><a href={SITE.links.github} rel="me">GitHub</a></li>
+          <li><a href="/cv.pdf">Currículo em PDF</a></li>
+        </ul>
+        <p>© {new Date().getFullYear()} {SITE.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>

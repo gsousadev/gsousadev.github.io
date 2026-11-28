@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Trace from '../components/Trace.astro';
+import { SITE } from '../data/site';
+import { COMPETENCIAS } from '../data/experiencia';
+---
+<Base type="profile">
+  <section class="hero largo" aria-labelledby="nome">
+    <div class="hero-nome">
+      {SITE.available && <p class="status">Aberto a oportunidades, remoto ou híbrido no interior de SP</p>}
+      <h1 id="nome" class="nome">Guilherme<br />Santos</h1>
+    </div>
+    <div class="hero-info">
+      <p class="cargo">{SITE.jobTitle}</p>
+      <p class="foco">{SITE.focus}</p>
+      <p class="resumo">Staff Software Engineer hands-on com 11 anos de experiência, os últimos 5 em sistemas críticos, regulados e de alta escala. Resolvo problemas que cruzam times, com decisões e trade-offs registrados em ADRs e RFCs.</p>
+      <ul class="acoes">
+        <li><a class="botao principal" href="/cv.pdf">Baixar currículo</a></li>
+        <li><a class="botao" href={SITE.links.linkedin} rel="me">LinkedIn</a></li>
+        <li><a class="botao" href={SITE.links.github} rel="me">GitHub</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="largo">
+    <Trace />
+  </div>
+
+  <section class="secao largo" aria-labelledby="competencias">
+    <h2 id="competencias">Competências</h2>
+    <dl class="competencias">
+      {COMPETENCIAS.map((c) => (
+        <div><dt>{c.area}</dt><dd>{c.itens}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="secao largo" aria-labelledby="oss">
+    <h2 id="oss">Open source</h2>
+    <article class="projeto">
+      <h3><a href="https://github.com/gsousadev/laravel-problem-detail-exceptions-lib">laravel-problem-detail-exceptions-lib</a></h3>
+      <p class="tags">php laravel rfc-7807</p>
+      <p class="resumo">Padroniza as exceptions de APIs Laravel no formato Problem Details (RFC 7807). Levei a biblioteca a cerca de 5 serviços da PicPay. <a href="/projetos/">Detalhes do projeto</a></p>
+    </article>
+  </section>
+</Base>

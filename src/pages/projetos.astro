@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="Projetos" description="Projetos open source de Guilherme Santos.">
+  <div class="pagina texto">
+  <h1>Projetos</h1>
+  <p class="muted">Código aberto e estudos publicados. Mais no <a href={SITE.links.github} rel="me">GitHub</a>.</p>
+
+  <article class="projeto secao">
+    <h3><a href="https://github.com/gsousadev/laravel-problem-detail-exceptions-lib">laravel-problem-detail-exceptions-lib</a></h3>
+    <p class="tags">php laravel rfc-7807</p>
+    <dl>
+      <dt>O que faz</dt>
+      <dd>Padroniza as exceptions de APIs Laravel no formato Problem Details (RFC 7807), com campos configuráveis, logging e normalização de erros inesperados.</dd>
+      <dt>Uso</dt>
+      <dd>Levada a cerca de 5 serviços Laravel da PicPay, por indicação ou implementação minha.</dd>
+      <dt>Detalhes</dt>
+      <dd>Licença MIT, testes em PHPUnit, publicada no <a href="https://packagist.org/packages/gsousadev/laravel-problem-detail-exceptions-lib">Packagist</a> (PHP ^8.1). Última versão: 1.2.2, de 02/2024.</dd>
+    </dl>
+  </article>
+  </div>
+</Base>

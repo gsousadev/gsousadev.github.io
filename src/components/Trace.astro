@@ -1,0 +1,99 @@
+---
+import { SPANS, AGORA, ANOS_TICKS, TOTAL, pos, duracao, mesAno, type Span } from '../data/trace';
+
+const raiz = { inicio: '2015-03', fim: AGORA };
+const filhosDe = (id: string) => SPANS.filter((s) => s.pai === id);
+// Ordem do trace: por início; filhos logo abaixo do pai.
+const linhas: { span: Span; nivel: number }[] = [];
+for (const s of SPANS.filter((s) => !s.pai)) {
+  linhas.push({ span: s, nivel: 1 });
+  for (const f of filhosDe(s.id)) linhas.push({ span: f, nivel: 2 });
+}
+
+const geom = (s: Span) => {
+  const x = pos(s.inicio);
+  const fimSolido = s.emAndamento ? AGORA : s.fim;
+  const w = pos(fimSolido) - x;
+  const wFuturo = s.emAndamento ? pos(s.fim) - pos(AGORA) : 0;
+  return { x, w, wFuturo, rotuloAntes: x + w + wFuturo > 80 };
+};
+const passo = (24 / TOTAL) * 100;
+const tem = (s: Span) => Boolean(s.contexto || s.atributos || s.eventos?.length);
+---
+<section class="trace" aria-labelledby="trace-titulo" style={`--passo:${passo}%`}>
+  <div class="trace-cab">
+    <h2 id="trace-titulo" class="trace-titulo">Carreira como um trace</h2>
+    <p class="trace-ajuda">Cada barra é um span no tempo. Abra um para ver o que entreguei ali.</p>
+  </div>
+
+  <div class="trace-eixo" aria-hidden="true">
+    <span></span>
+    <span class="trilha">
+      {ANOS_TICKS.map((a, i) => <span class={i === ANOS_TICKS.length - 1 ? 'ano ultimo' : 'ano'} style={`left:${pos(`${a}-01`)}%`}>{a}</span>)}
+    </span>
+  </div>
+
+  <ol class="trace-linhas">
+    <li class="linha raiz" style={`--h:var(--texto);--x:${pos(raiz.inicio)}%;--w:${pos(raiz.fim) - pos(raiz.inicio)}%;--i:0`}>
+      <div class="linha-cab">
+        <span class="linha-nome"><strong>Guilherme Santos</strong><span>{duracao(raiz.inicio, raiz.fim)} de engenharia</span></span>
+        <span class="trilha" aria-hidden="true">
+          <span class="barra"></span>
+        </span>
+        <span class="sr">de {mesAno(raiz.inicio)} até hoje</span>
+      </div>
+    </li>
+    {linhas.map(({ span: s, nivel }, i) => {
+      const g = geom(s);
+      const estilo = `--h:var(--s-${s.servico});--x:${g.x}%;--w:${g.w}%;--wf:${g.wFuturo}%;--i:${i + 1}`;
+      const cab = (
+        <>
+          {nivel === 2
+            ? <span class="linha-nome"><strong>{s.papel}</strong><span>{mesAno(s.inicio)} a {mesAno(s.fim)}</span></span>
+            : <span class="linha-nome"><strong>{s.nome}</strong><span>{s.papel}</span></span>}
+          <span class="trilha" aria-hidden="true">
+            <span class="barra"></span>
+            {s.emAndamento && <span class="barra-futura"></span>}
+            <span class={g.rotuloAntes ? 'dur antes' : 'dur'}>{s.emAndamento ? 'em andamento' : duracao(s.inicio, s.fim)}</span>
+          </span>
+          <span class="sr">de {mesAno(s.inicio)} a {s.emAndamento ? 'hoje, em andamento' : mesAno(s.fim)}</span>
+        </>
+      );
+      return (
+        <li class={`linha nivel-${nivel}`} style={estilo} id={s.id}>
+          {tem(s) ? (
+            <details>
+              <summary class="linha-cab">{cab}</summary>
+              <div class="linha-detalhe">
+                <p class="periodo">{mesAno(s.inicio)} a {s.emAndamento ? 'hoje' : mesAno(s.fim)}</p>
+                {s.contexto && <p>{s.contexto}</p>}
+                {s.atributos && (
+                  <ul class="atributos" aria-label="Atributos">
+                    {Object.entries(s.atributos).map(([k, v]) => <li><span>{k}</span>={v}</li>)}
+                  </ul>
+                )}
+                {s.eventos && (
+                  <ul class="eventos">
+                    {s.eventos.map((e) => <li><strong>{e.titulo}:</strong> {e.texto}</li>)}
+                  </ul>
+                )}
+              </div>
+            </details>
+          ) : (
+            <div class="linha-cab">{cab}</div>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<script>
+  // Abre o span apontado pela âncora da URL (ex.: /#picpay-staff).
+  const abrir = () => {
+    const alvo = location.hash && document.getElementById(location.hash.slice(1));
+    alvo?.querySelector('details')?.setAttribute('open', '');
+  };
+  abrir();
+  window.addEventListener('hashchange', abrir);
+</script>
