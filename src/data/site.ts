@@ -16,6 +16,8 @@ export const SITE = {
   },
   // Código da conta do GoatCounter (ex.: "gsousadev"). Vazio = sem analytics.
   goatcounter: 'gsousadev',
+  // Verificação do Google Search Console (propriedade de prefixo de URL).
+  googleVerification: 'YZ9STSd15RjjRJzjfeIfOH1cR1_k98Vge2SePXN4AOw',
 };
 
 export const NAV = [
