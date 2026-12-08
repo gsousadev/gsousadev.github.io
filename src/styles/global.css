@@ -164,6 +164,18 @@ details[open]::details-content { block-size: auto; }
 .cargo-bloco li { margin-bottom: 0.45rem; }
 .post-meta { font: 400 0.9rem var(--mono); color: var(--muted); }
 
+/* Corpo dos posts (Markdown) */
+.post ul, .post ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+.post li { margin-bottom: 0.4rem; }
+.post code { font: 400 0.9em var(--mono); }
+.post :not(pre) > code { background: var(--panel); border: 1px solid var(--linha); border-radius: 3px; padding: 0.05em 0.3em; }
+.post pre { border: 1px solid var(--linha); border-radius: 4px; padding: 0.9rem 1rem; overflow-x: auto; margin: 0 0 1.25rem; font-size: 0.9rem; }
+.post table { width: 100%; border-collapse: collapse; margin: 0 0 1.5rem; font-size: 0.92rem; display: block; overflow-x: auto; }
+.post th, .post td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--linha); }
+.post th { font-weight: 600; border-bottom-color: var(--muted); }
+.post hr { border: 0; border-top: 1px solid var(--linha); margin: 2.5rem 0 1.5rem; }
+.post blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 3px solid var(--acento); color: var(--muted); }
+
 /* Rodapé */
 .rodape { border-top: 1px solid var(--linha); padding-block: 2rem; font-size: 0.92rem; color: var(--muted); }
 .rodape .largo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
