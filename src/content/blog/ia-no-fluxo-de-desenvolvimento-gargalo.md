@@ -4,7 +4,7 @@ description: "Colocar IA só na escrita de código não deixa o time mais rápid
 pubDate: 2026-12-08
 lang: pt-br
 tags: [ia, engenharia-de-software, ci-cd, observabilidade, fluxo]
-draft: true
+draft: false
 ---
 
 Escrever código ficou barato. Um agente gera em minutos o que levava uma tarde. A pergunta que pouca gente faz depois disso é simples: **o time entrega mais rápido?**
