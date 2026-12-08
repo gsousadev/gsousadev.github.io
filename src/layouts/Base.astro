@@ -9,12 +9,14 @@ interface Props {
   description?: string;
   noindex?: boolean;
   type?: 'website' | 'article' | 'profile';
+  image?: string;
+  imageAlt?: string;
 }
 
-const { title, description = SITE.description, noindex = false, type = 'website' } = Astro.props;
+const { title, description = SITE.description, noindex = false, type = 'website', image, imageAlt } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og.png', Astro.site);
+const ogImage = new URL(image ?? '/og.png', Astro.site);
 const posts = await getCollection('blog', ({ data }) => !data.draft);
 const nav = posts.length ? [...NAV, { href: '/blog/', label: 'Blog' }] : NAV;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -60,7 +62,7 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.jobTitle}`} />
+    <meta property="og:image:alt" content={imageAlt ?? `${SITE.name} — ${SITE.jobTitle}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     {SITE.goatcounter && (

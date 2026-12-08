@@ -4,6 +4,8 @@ description: "Colocar IA só na escrita de código não deixa o time mais rápid
 pubDate: 2026-12-08
 lang: pt-br
 tags: [ia, engenharia-de-software, ci-cd, observabilidade, fluxo]
+image: /blog/ia-no-fluxo-de-desenvolvimento-gargalo/capa.png
+imageAlt: "Trace das etapas do fluxo de desenvolvimento: com IA, o span de codar fica curto e o de revisar ganha uma longa fila de espera."
 draft: false
 ---
 

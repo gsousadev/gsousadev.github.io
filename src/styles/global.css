@@ -165,6 +165,7 @@ details[open]::details-content { block-size: auto; }
 .post-meta { font: 400 0.9rem var(--mono); color: var(--muted); }
 
 /* Corpo dos posts (Markdown) */
+.post-capa { display: block; width: 100%; height: auto; border: 1px solid var(--linha); border-radius: 4px; margin: 0.5rem 0 2rem; }
 .post ul, .post ol { padding-left: 1.25rem; margin: 0 0 1rem; }
 .post li { margin-bottom: 0.4rem; }
 .post code { font: 400 0.9em var(--mono); }
