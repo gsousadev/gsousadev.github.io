@@ -1,44 +1,25 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import CapaTrace from '../../components/CapaTrace.astro';
+import ListaPosts from '../../components/ListaPosts.astro';
+import { SITE } from '../../data/site';
+import { getPosts, urlPost } from '../../data/blog';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
-// ~200 palavras por minuto, contando só o texto do Markdown.
-const leitura = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200));
+const posts = await getPosts();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': `${SITE.url}/blog/#blog`,
+  url: `${SITE.url}/blog/`,
+  name: `Blog · ${SITE.name}`,
+  inLanguage: SITE.lang,
+  author: { '@id': SITE.personId },
+  blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: `${SITE.url}${urlPost(p)}`, datePublished: p.data.pubDate.toISOString() })),
+};
 ---
-<Base title="Blog" description="Artigos sobre arquitetura de software, sistemas distribuídos e observabilidade." noindex={posts.length === 0}>
+<Base title="Blog" description="Artigos sobre arquitetura de software, sistemas distribuídos e observabilidade." noindex={posts.length === 0} jsonLd={jsonLd}>
   <div class="pagina largo">
   <h1>Blog</h1>
   <p class="muted blog-intro">Arquitetura de software, sistemas distribuídos e observabilidade. Também no <a href="/rss.xml">RSS</a>.</p>
-  {posts.length === 0 ? (
-    <p class="muted">Em breve.</p>
-  ) : (
-    <ul class="posts" role="list">
-      {posts.map((p, i) => (
-        <li class:list={['post-card', { destaque: i === 0 }]} lang={p.data.lang}>
-          <div class="post-card-capa">
-            {p.data.image ? (
-              <img src={p.data.image} alt="" width="1200" height="630" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-            ) : (
-              <CapaTrace seed={p.id} />
-            )}
-          </div>
-          <div class="post-card-corpo">
-            <p class="post-card-meta">
-              <time datetime={p.data.pubDate.toISOString()}>{fmt.format(p.data.pubDate)}</time>
-              <span aria-hidden="true">·</span>
-              <span>{leitura(p.body)} min de leitura</span>
-            </p>
-            <h2><a href={`/blog/${p.id}/`}>{p.data.title}</a></h2>
-            <p class="post-card-resumo">{p.data.description}</p>
-            {p.data.tags.length > 0 && <p class="tags">{p.data.tags.join(' ')}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  )}
+  {posts.length === 0 ? <p class="muted">Em breve.</p> : <ListaPosts posts={posts} />}
   </div>
 </Base>
