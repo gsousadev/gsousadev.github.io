@@ -15,3 +15,10 @@ npm run build    # gera dist/
 - Post (`src/pages/blog/[...slug].astro`): JSON-LD `BlogPosting` ligado ao `Person` da home por `@id`, metas `article:*`, trilha, autor, relacionados por tag e anterior/próximo. A capa não aparece no post (o H1 já tem o título); fica para o card e o `og:image`. `seoTitle` opcional encurta o `<title>`.
 - Tags viram páginas em `/blog/tag/<tag>/`. Tag com um post só leva `noindex` e fica fora do sitemap; o sitemap usa `updatedDate`/`pubDate` como `lastmod` (`astro.config.mjs`).
 - `public/cv.pdf` é a versão pública do currículo, sem telefone e sem e-mail.
+
+## Homologação (`/homolog/`)
+
+- A branch `homolog` é publicada em `https://gsousadev.github.io/homolog/` pelo mesmo deploy da `main` (`.github/workflows/deploy.yml`). Um push na `homolog` redispara o workflow na `main`, porque o ambiente `github-pages` só aceita deploy da branch padrão. Sem a branch, `/homolog/` sai como cópia da `main`.
+- Fluxo: `git switch -c homolog origin/main`, commitar e dar push na `homolog`; quando aprovado, abrir PR da `homolog` para a `main`.
+- `scripts/homolog.mjs` pós-processa o build: reescreve os links de raiz para `/homolog/`, põe `noindex, nofollow`, tira o GoatCounter e o sitemap e injeta um gate de senha. `robots.txt` da raiz tem `Disallow: /homolog/`.
+- O gate é ofuscação, não controle de acesso: compara o SHA-256 da senha no navegador e guarda o hash no `localStorage`. O HTML continua acessível a quem ler o código-fonte. Para trocar a senha, crie a variável de Actions `HOMOLOG_SENHA_SHA256` (`echo -n 'senha' | sha256sum`).
