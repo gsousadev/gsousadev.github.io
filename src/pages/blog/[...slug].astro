@@ -1,24 +1,114 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { SITE } from '../../data/site';
+import { getPosts, dataLonga, leitura, urlPost, urlTag, relacionados, type Post } from '../../data/blog';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = await getPosts();
+  // `posts` vem do mais recente ao mais antigo: o índice anterior é o post mais novo.
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, novo: posts[i - 1], antigo: posts[i + 1], rel: relacionados(post, posts) },
+  }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
-const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
+interface Props { post: Post; novo?: Post; antigo?: Post; rel: Post[] }
+const { post, novo, antigo, rel } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+const url = new URL(urlPost(post), Astro.site).href;
+const minutos = leitura(post.body);
+const sumario = headings.filter((h) => h.depth === 2);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#artigo`,
+      mainEntityOfPage: url,
+      url,
+      headline: d.title,
+      description: d.description,
+      inLanguage: d.lang,
+      datePublished: d.pubDate.toISOString(),
+      dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
+      ...(d.image && { image: new URL(d.image, Astro.site).href }),
+      keywords: d.tags.join(', '),
+      wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+      timeRequired: `PT${minutos}M`,
+      author: { '@type': 'Person', '@id': SITE.personId, name: SITE.name, url: SITE.url, jobTitle: SITE.jobTitle },
+      publisher: { '@id': SITE.personId },
+      isPartOf: { '@type': 'Blog', '@id': `${SITE.url}/blog/#blog`, name: `Blog · ${SITE.name}`, url: `${SITE.url}/blog/` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Início', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE.url}/blog/` },
+        { '@type': 'ListItem', position: 3, name: d.title, item: url },
+      ],
+    },
+  ],
+};
 ---
-<Base title={post.data.title} description={post.data.description} type="article" image={post.data.image} imageAlt={post.data.imageAlt}>
-  <article class="post pagina texto" lang={post.data.lang}>
-    <h1>{post.data.title}</h1>
-    <p class="muted post-meta">
-      <time datetime={post.data.pubDate.toISOString()}>{fmt.format(post.data.pubDate)}</time>
-      {post.data.updatedDate && <>, atualizado em <time datetime={post.data.updatedDate.toISOString()}>{fmt.format(post.data.updatedDate)}</time></>}
+<Base
+  title={d.seoTitle ?? d.title}
+  description={d.description}
+  type="article"
+  image={d.image}
+  imageAlt={d.imageAlt}
+  article={{ published: d.pubDate, modified: d.updatedDate, tags: d.tags }}
+  jsonLd={jsonLd}
+>
+  <article class="post pagina texto" lang={d.lang}>
+    <nav class="trilha" aria-label="Trilha"><a href="/blog/">← Blog</a></nav>
+    <h1>{d.title}</h1>
+    <p class="post-meta">
+      <span>Por <a href="/" rel="author">{SITE.name}</a></span>
+      <span aria-hidden="true">·</span>
+      <time datetime={d.pubDate.toISOString()}>{dataLonga.format(d.pubDate)}</time>
+      {d.updatedDate && <span>(atualizado em <time datetime={d.updatedDate.toISOString()}>{dataLonga.format(d.updatedDate)}</time>)</span>}
+      <span aria-hidden="true">·</span>
+      <span>{minutos} min de leitura</span>
     </p>
-    {post.data.image && <img class="post-capa" src={post.data.image} alt={post.data.imageAlt ?? ''} width="1200" height="630" />}
+    {d.tags.length > 0 && (
+      <ul class="tags-links" role="list" aria-label="Tags">
+        {d.tags.map((t) => <li><a href={urlTag(t)}>{t}</a></li>)}
+      </ul>
+    )}
+    {sumario.length >= 4 && (
+      <details class="sumario">
+        <summary>Neste artigo</summary>
+        <ol>{sumario.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+    )}
     <Content />
+
+    <footer class="post-fim">
+      <section class="autor" aria-label="Sobre o autor">
+        <p><strong>{SITE.name}</strong> · {SITE.jobTitle}</p>
+        <p class="muted">{SITE.description}</p>
+        <p><a href="/experiencia/">Experiência</a> · <a href={SITE.links.linkedin} rel="me">LinkedIn</a> · <a href="/rss.xml">Assinar o RSS</a></p>
+      </section>
+
+      {rel.length > 0 && (
+        <section aria-labelledby="relacionados">
+          <h2 id="relacionados">Leia também</h2>
+          <ul class="relacionados" role="list">
+            {rel.map((p) => <li><a href={urlPost(p)}>{p.data.title}</a> <span class="muted">· {dataLonga.format(p.data.pubDate)}</span></li>)}
+          </ul>
+        </section>
+      )}
+
+      {(novo || antigo) && (
+        <nav class="vizinhos" aria-label="Outros posts">
+          {antigo ? <a href={urlPost(antigo)} rel="prev"><span>Anterior</span>{antigo.data.title}</a> : <span />}
+          {novo && <a class="novo" href={urlPost(novo)} rel="next"><span>Próximo</span>{novo.data.title}</a>}
+        </nav>
+      )}
+      <p><a href="/blog/">← Todos os posts</a></p>
+    </footer>
   </article>
 </Base>
