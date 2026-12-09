@@ -1,29 +1,81 @@
 name: Deploy no GitHub Pages
 
+# Um único deploy publica as duas branches:
+#   main    -> https://gsousadev.github.io/
+#   homolog -> https://gsousadev.github.io/homolog/ (senha, noindex)
 on:
   push:
-    branches: [main]
+    branches: [main, homolog]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # O ambiente github-pages só aceita deploy a partir da main. Um push na
+  # homolog apenas redispara este workflow na main, que builda as duas.
+  redisparar:
+    if: github.ref == 'refs/heads/homolog'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run deploy.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: withastro/action@v4
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build da main (raiz)
+        run: npm ci && npm run build
+
+      - name: Verifica a branch homolog
+        id: homolog
+        run: |
+          if git ls-remote --exit-code --heads origin homolog >/dev/null; then
+            echo "ref=homolog" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Branch homolog não existe; /homolog/ sai como cópia da main."
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.homolog.outputs.ref }}
+          path: .homolog-src
+
+      - name: Build da homolog (/homolog/)
+        working-directory: .homolog-src
+        run: npm ci && npx astro build --base /homolog/ --outDir ../dist/homolog
+
+      - name: Gate de senha, noindex e links na base
+        env:
+          HOMOLOG_SENHA_SHA256: ${{ vars.HOMOLOG_SENHA_SHA256 }}
+        run: node scripts/homolog.mjs dist/homolog /homolog/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

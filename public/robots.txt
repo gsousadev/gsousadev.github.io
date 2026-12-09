@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /homolog/
 
 Sitemap: https://gsousadev.github.io/sitemap-index.xml
