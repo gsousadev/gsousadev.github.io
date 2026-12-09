@@ -1,0 +1,36 @@
+---
+// Grid de cards do blog. Com `destaque`, o primeiro post ocupa a linha inteira.
+import CapaTrace from './CapaTrace.astro';
+import { dataLonga, leitura, urlPost, urlTag, type Post } from '../data/blog';
+
+interface Props { posts: Post[]; destaque?: boolean; nivel?: 2 | 3 }
+const { posts, destaque = true, nivel = 2 } = Astro.props;
+const H = `h${nivel}`;
+---
+<ul class="posts" role="list">
+  {posts.map((p, i) => (
+    <li class:list={['post-card', { destaque: destaque && i === 0 }]} lang={p.data.lang}>
+      <div class="post-card-capa">
+        {p.data.image ? (
+          <img src={p.data.image} alt="" width="1200" height="630" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+        ) : (
+          <CapaTrace seed={p.id} />
+        )}
+      </div>
+      <div class="post-card-corpo">
+        <p class="post-card-meta">
+          <time datetime={p.data.pubDate.toISOString()}>{dataLonga.format(p.data.pubDate)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{leitura(p.body)} min de leitura</span>
+        </p>
+        <H class="post-card-titulo"><a href={urlPost(p)}>{p.data.title}</a></H>
+        <p class="post-card-resumo">{p.data.description}</p>
+        {p.data.tags.length > 0 && (
+          <ul class="tags-links" role="list" aria-label="Tags">
+            {p.data.tags.map((t) => <li><a href={urlTag(t)}>{t}</a></li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>

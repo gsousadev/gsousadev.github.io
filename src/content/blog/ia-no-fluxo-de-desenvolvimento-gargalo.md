@@ -1,5 +1,6 @@
 ---
 title: "IA no fluxo de desenvolvimento: se ela só acelera o código, o gargalo muda de lugar"
+seoTitle: "IA no fluxo de desenvolvimento: o gargalo muda de lugar"
 description: "Colocar IA só na escrita de código não deixa o time mais rápido; empurra a fila para a revisão, o teste e o deploy. O ganho vem de atacar o fluxo inteiro, com o pipeline como juiz."
 pubDate: 2026-12-08
 lang: pt-br

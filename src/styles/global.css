@@ -164,6 +164,68 @@ details[open]::details-content { block-size: auto; }
 .cargo-bloco li { margin-bottom: 0.45rem; }
 .post-meta { font: 400 0.9rem var(--mono); color: var(--muted); }
 
+/* Blog: listagem em grid. O post mais recente ocupa a linha inteira. */
+.blog-intro { margin-bottom: 2.5rem; }
+.posts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
+.post-card { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--linha); border-radius: 6px; overflow: hidden; transition: border-color 0.15s; }
+.post-card:hover, .post-card:focus-within { border-color: var(--acento); }
+.post-card-capa { aspect-ratio: 1200 / 630; border-bottom: 1px solid var(--linha); background: var(--ink); }
+.post-card-capa img, .post-card-capa svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-card-corpo { display: flex; flex-direction: column; flex: 1; padding: 1.1rem 1.25rem 1.25rem; }
+.post-card-corpo > * { flex-shrink: 0; }
+.post-card-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; font: 400 0.82rem var(--mono); color: var(--muted); margin-bottom: 0.6rem; }
+.post-card .post-card-titulo { font-size: 1.35rem; margin: 0 0 0.6rem; text-wrap: balance; }
+.post-card-titulo a { color: var(--texto); text-decoration: none; }
+/* O card inteiro é clicável, mas o link continua sendo só o título (leitor de tela lê uma vez). */
+.post-card-titulo a::after { content: ''; position: absolute; inset: 0; }
+.post-card-titulo a:focus-visible { outline: none; }
+.post-card:has(.post-card-titulo a:focus-visible) { outline: 2px solid var(--acento); outline-offset: 3px; }
+.post-card:hover .post-card-titulo a { color: var(--acento); }
+.post-card-resumo { color: var(--muted); font-size: 0.98rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.post-card .tags-links { margin: auto 0 0; padding-top: 0.5rem; }
+/* Tags ficam acima do link esticado do título. */
+.post-card .tags-links a { position: relative; z-index: 1; }
+@media (min-width: 60rem) {
+  /* Grid, não flex: a linha cresce se o texto passar da altura da capa, e a capa (contain) não é cortada. */
+  .post-card.destaque { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .destaque .post-card-capa { aspect-ratio: auto; min-height: 100%; border-bottom: 0; border-right: 1px solid var(--linha); }
+  .destaque .post-card-capa img { aspect-ratio: 1200 / 630; height: 100%; object-fit: contain; }
+  .destaque .post-card-corpo { padding: 1.75rem 2rem; justify-content: center; }
+  .post-card.destaque .post-card-titulo { font-size: clamp(1.5rem, 2.3vw, 1.85rem); }
+  .destaque .post-card-resumo { font-size: 1.02rem; -webkit-line-clamp: 3; line-clamp: 3; }
+  .destaque .tags-links { margin-top: 0.25rem; }
+}
+
+/* Tags como links (card, post e página de tag) */
+.tags-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; list-style: none; padding: 0; margin: 0 0 0.75rem; font: 400 0.85rem var(--mono); }
+.tags-links a { color: var(--muted); text-decoration: none; }
+.tags-links a::before { content: '#'; opacity: 0.6; }
+.tags-links a:hover, .tags-links a:focus-visible { color: var(--acento); text-decoration: underline; }
+.trilha { font: 400 0.9rem var(--mono); margin-bottom: 1.25rem; }
+.trilha a { color: var(--muted); text-decoration: none; }
+.trilha a:hover { color: var(--acento); }
+
+/* Cabeçalho e fim do post */
+.post-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin-bottom: 0.75rem; }
+.post-meta a { color: inherit; }
+.post .tags-links { padding: 0; margin-bottom: 2rem; }
+.post .tags-links li { margin: 0; }
+.sumario { border: 1px solid var(--linha); border-radius: 4px; background: var(--panel); padding: 0.75rem 1rem; margin: 0 0 2rem; }
+.sumario summary { cursor: pointer; font-weight: 600; }
+.sumario ol { margin: 0.75rem 0 0; }
+.post-fim { margin-top: 3.5rem; }
+.post-fim h2 { font-size: 1.2rem; margin: 2rem 0 0.75rem; }
+.autor { border: 1px solid var(--linha); border-left: 3px solid var(--acento); border-radius: 4px; background: var(--panel); padding: 1rem 1.25rem; }
+.autor p { margin: 0 0 0.4rem; }
+.autor p:last-child { margin: 0; }
+.post .relacionados { list-style: none; padding: 0; }
+.post-fim > p:last-child { margin-top: 1.25rem; }
+.vizinhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin: 2rem 0 1.25rem; }
+.vizinhos a { display: block; border: 1px solid var(--linha); border-radius: 4px; padding: 0.75rem 1rem; text-decoration: none; color: var(--texto); }
+.vizinhos a:hover { border-color: var(--acento); }
+.vizinhos a span { display: block; font: 400 0.8rem var(--mono); color: var(--muted); margin-bottom: 0.25rem; }
+.vizinhos .novo { text-align: right; }
+
 /* Corpo dos posts (Markdown) */
 .post-capa { display: block; width: 100%; height: auto; border: 1px solid var(--linha); border-radius: 4px; margin: 0.5rem 0 2rem; }
 .post ul, .post ol { padding-left: 1.25rem; margin: 0 0 1rem; }

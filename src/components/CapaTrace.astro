@@ -1,0 +1,31 @@
+---
+// Capa de reserva para post sem `image`: um trace pequeno, gerado a partir do slug.
+// Determinístico (o mesmo post tem sempre a mesma capa) e nas cores de serviço do site.
+interface Props { seed: string }
+const { seed } = Astro.props;
+
+// FNV-1a de 32 bits: suficiente para variar a forma entre posts.
+let h = 0x811c9dc5;
+for (const c of seed) { h ^= c.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0; }
+const rand = () => { h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h ^= h + Math.imul(h ^ (h >>> 7), 0x297a2d39); return ((h ^ (h >>> 14)) >>> 0) / 2 ** 32; };
+
+const cores = ['var(--s-inicio)', 'var(--s-tradeup)', 'var(--s-picpay)', 'var(--s-xp)', 'var(--s-formacao)'];
+const base = Math.floor(rand() * cores.length);
+const n = 4 + Math.floor(rand() * 2);
+const spans = [{ x: 120, w: 960, y: 150, cor: 'var(--texto)', raiz: true }];
+let x = 120;
+for (let i = 0; i < n; i++) {
+  x = Math.min(x + 40 + rand() * 180, 880);
+  const w = Math.max(120, Math.min(1080 - x, 140 + rand() * 520));
+  spans.push({ x, w, y: 230 + i * 70, cor: cores[(base + i) % cores.length], raiz: false });
+}
+---
+<svg class="capa-trace" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="1200" height="630" fill="var(--panel)" />
+  <g stroke="var(--grade)" stroke-width="2">
+    {[240, 480, 720, 960].map((gx) => <line x1={gx} y1="0" x2={gx} y2="630" />)}
+  </g>
+  {spans.map((s) => (
+    <rect x={s.x} y={s.raiz ? s.y + 6 : s.y} width={s.w} height={s.raiz ? 20 : 34} rx="5" fill={s.cor} opacity={s.raiz ? 0.85 : 1} />
+  ))}
+</svg>

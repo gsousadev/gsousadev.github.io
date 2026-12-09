@@ -1,0 +1,24 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ListaPosts from '../../../components/ListaPosts.astro';
+import { getPosts, type Post } from '../../../data/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const porTag = new Map<string, Post[]>();
+  for (const p of posts) for (const t of p.data.tags) porTag.set(t, [...(porTag.get(t) ?? []), p]);
+  return [...porTag].map(([tag, lista]) => ({ params: { tag }, props: { posts: lista } }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props as { posts: Post[] };
+const n = posts.length;
+---
+<Base title={`Posts sobre ${tag}`} description={`${n} ${n === 1 ? 'post' : 'posts'} sobre ${tag} no blog de Guilherme Santos.`} noindex={n < 2}>
+  <div class="pagina largo">
+    <nav class="trilha" aria-label="Trilha"><a href="/blog/">← Blog</a></nav>
+    <h1><span class="muted">#</span>{tag}</h1>
+    <p class="muted blog-intro">{n} {n === 1 ? 'post' : 'posts'}.</p>
+    <ListaPosts posts={posts} destaque={false} />
+  </div>
+</Base>

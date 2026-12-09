@@ -3,6 +3,8 @@ export const SITE = {
   lang: 'pt-br',
   name: 'Guilherme Santos',
   title: 'Guilherme Santos — Staff Software Engineer | Arquiteto de Software',
+  // @id do Person no JSON-LD: a home declara, os posts referenciam como autor.
+  personId: 'https://gsousadev.github.io/#pessoa',
   jobTitle: 'Staff Software Engineer | Arquiteto de Software',
   focus: 'Sistemas Distribuídos e Observabilidade',
   description:
