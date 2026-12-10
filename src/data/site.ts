@@ -25,4 +25,5 @@ export const SITE = {
 export const NAV = [
   { href: '/experiencia/', label: 'Experiência' },
   { href: '/projetos/', label: 'Projetos' },
+  { href: '/fora-do-codigo/', label: 'Fora do código' },
 ];

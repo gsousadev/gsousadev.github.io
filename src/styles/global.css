@@ -259,3 +259,13 @@ details[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Fora do código */
+.fora { display: grid; grid-template-columns: max-content 1fr; gap: 0.6rem 1.25rem; margin: 2rem 0; }
+.fora dt { font: 600 0.85rem/1.6 var(--mono); color: var(--acento); text-transform: lowercase; }
+.fora dd { margin: 0; }
+.galeria { list-style: none; margin: 2rem 0 4rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.galeria figure { margin: 0; }
+.galeria img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--linha); }
+.galeria figcaption { font: 400 0.8rem var(--mono); color: var(--muted); margin-top: 0.4rem; }
+@media (max-width: 30rem) { .galeria { grid-template-columns: 1fr; } }
