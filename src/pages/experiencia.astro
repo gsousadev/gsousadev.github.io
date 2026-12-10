@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
 import { SPANS, mesAno } from '../data/trace';
 
 const cargos = SPANS.filter((s) => s.eventos?.length).sort((a, b) => b.inicio.localeCompare(a.inicio));
@@ -8,7 +9,7 @@ const pai = (id?: string) => SPANS.find((s) => s.id === id);
 ---
 <Base title="Experiência" description="Experiência profissional de Guilherme Santos: PicPay, XP Inc. e TradeUp Group, com arquitetura, sistemas distribuídos e observabilidade.">
   <div class="pagina texto">
-    <h1>Experiência</h1>
+    <h1 class="com-icone"><Icone nome="trace" />Experiência</h1>
     <p class="muted">A mesma trajetória do trace da página inicial, em texto corrido. Também em <a href="/cv.pdf">PDF</a>.</p>
 
     {cargos.map((c) => {

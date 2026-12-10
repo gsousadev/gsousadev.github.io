@@ -269,3 +269,8 @@ details[open]::details-content { block-size: auto; }
 .galeria img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--linha); }
 .galeria figcaption { font: 400 0.8rem var(--mono); color: var(--muted); margin-top: 0.4rem; }
 @media (max-width: 30rem) { .galeria { grid-template-columns: 1fr; } }
+
+/* Ícones da marca: traço herda o texto, um elemento cheio no acento teal. */
+.icone { width: 1em; height: 1em; flex: none; --acento-icone: var(--s-picpay); --fundo-icone: var(--ink); }
+.com-icone { display: flex; align-items: center; gap: 0.6rem; }
+.com-icone .icone { width: max(1.5rem, 0.72em); height: max(1.5rem, 0.72em); }

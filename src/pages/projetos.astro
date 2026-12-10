@@ -1,14 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
 import { SITE } from '../data/site';
 ---
 <Base title="Projetos" description="Projetos open source de Guilherme Santos.">
   <div class="pagina texto">
-  <h1>Projetos</h1>
+  <h1 class="com-icone"><Icone nome="open-source" />Projetos</h1>
   <p class="muted">Código aberto e estudos publicados. Mais no <a href={SITE.links.github} rel="me">GitHub</a>.</p>
 
   <article class="projeto secao">
-    <h3><a href="https://gsousadev.github.io/domaino11y/">Do11y (domainO11y)</a></h3>
+    <h3 class="com-icone"><Icone nome="dominio" /><a href="https://gsousadev.github.io/domaino11y/">Do11y (domainO11y)</a></h3>
     <p class="tags">observabilidade ddd opentelemetry</p>
     <dl>
       <dt>O que é</dt>
@@ -21,7 +22,7 @@ import { SITE } from '../data/site';
   </article>
 
   <article class="projeto secao">
-    <h3><a href="https://github.com/gsousadev/laravel-problem-detail-exceptions-lib">laravel-problem-detail-exceptions-lib</a></h3>
+    <h3 class="com-icone"><Icone nome="alerta" /><a href="https://github.com/gsousadev/laravel-problem-detail-exceptions-lib">laravel-problem-detail-exceptions-lib</a></h3>
     <p class="tags">php laravel rfc-7807</p>
     <dl>
       <dt>O que faz</dt>
