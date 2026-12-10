@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Fotos: só do Guilherme, recortadas sem terceiros, sem EXIF. Ver carreira/marca-pessoal/fora-do-codigo.md.
+const fotos = [
+  { src: '/fora-do-codigo/chewbacca.webp', alt: 'Guilherme sorrindo ao lado de um cosplay de Chewbacca em um evento.', legenda: 'Com um amigo peludo de Kashyyyk.' },
+  { src: '/fora-do-codigo/violao.webp', alt: 'Guilherme tocando violão ao ar livre.', legenda: 'Violão, ao ar livre.' },
+  { src: '/fora-do-codigo/grogu.webp', alt: 'Guilherme no cinema, com camiseta e balde de pipoca do Grogu.', legenda: 'No cinema, com o Grogu.' },
+  { src: '/fora-do-codigo/retrato.webp', alt: 'Retrato de Guilherme sorrindo em um jardim.', legenda: '' },
+];
+---
+<Base title="Fora do código" description="Quem é Guilherme Santos fora da engenharia: Star Wars, música e família.">
+  <div class="pagina texto">
+    <h1>Fora do código</h1>
+    <p class="muted">Engenharia é o meu trabalho, mas não é tudo o que eu sou. Aqui está um pouco do que me move fora dele.</p>
+
+    <dl class="fora">
+      <dt>Star Wars</dt>
+      <dd>Fã de carteirinha. É o meu universo favorito.</dd>
+      <dt>Música</dt>
+      <dd>Sou músico e compositor. Toco violão e componho.</dd>
+      <dt>Família</dt>
+      <dd>Sou esposo e pai.</dd>
+    </dl>
+
+    <ul class="galeria">
+      {fotos.map((f) => (
+        <li><figure>
+          <img src={f.src} alt={f.alt} width="900" height="1125" loading="lazy" decoding="async" />
+          {f.legenda && <figcaption>{f.legenda}</figcaption>}
+        </figure></li>
+      ))}
+    </ul>
+  </div>
+</Base>
