@@ -1,0 +1,19 @@
+---
+// Ícones da marca (cópia de carreira/marca-pessoal/identidade-visual/icones/).
+// Traço em currentColor; o elemento cheio usa --acento-icone (teal da marca,
+// que troca no claro pelo --s-picpay) e o contorno do contato usa --fundo-icone.
+// Não usar para marcas de terceiros (LinkedIn, GitHub): essas têm ícone oficial.
+const arquivos = import.meta.glob<string>('../icones/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  nome: 'agente-ia' | 'alerta' | 'arquitetura' | 'artigo' | 'contato' | 'dominio' | 'metrica' | 'open-source' | 'palestra' | 'pipeline' | 'runbook' | 'trace';
+  class?: string;
+}
+const { nome, class: classe } = Astro.props;
+const svg = arquivos[`../icones/${nome}.svg`];
+if (!svg) throw new Error(`Ícone inexistente: ${nome}`);
+const html = svg
+  .replace(/\s(width|height)="24"/g, '')
+  .replace('<svg ', `<svg class="icone${classe ? ` ${classe}` : ''}" aria-hidden="true" focusable="false" `);
+---
+<Fragment set:html={html} />

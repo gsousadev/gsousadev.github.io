@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
 import Trace from '../components/Trace.astro';
 import { SITE } from '../data/site';
 import { COMPETENCIAS } from '../data/experiencia';
@@ -27,7 +28,7 @@ import { COMPETENCIAS } from '../data/experiencia';
   </div>
 
   <section class="secao largo" aria-labelledby="competencias">
-    <h2 id="competencias">Competências</h2>
+    <h2 id="competencias" class="com-icone"><Icone nome="arquitetura" />Competências</h2>
     <dl class="competencias">
       {COMPETENCIAS.map((c) => (
         <div><dt>{c.area}</dt><dd>{c.itens}</dd></div>
@@ -36,7 +37,7 @@ import { COMPETENCIAS } from '../data/experiencia';
   </section>
 
   <section class="secao largo" aria-labelledby="oss">
-    <h2 id="oss">Open source</h2>
+    <h2 id="oss" class="com-icone"><Icone nome="open-source" />Open source</h2>
     <article class="projeto">
       <h3><a href="https://gsousadev.github.io/domaino11y/">Do11y (domainO11y)</a></h3>
       <p class="tags">observabilidade ddd opentelemetry</p>
